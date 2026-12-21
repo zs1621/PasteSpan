@@ -1,0 +1,117 @@
+name: sync-relay-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "PasteSpanRelay release tag (blank = latest published relay-v* release)"
+        required: false
+        default: ""
+      force:
+        description: "Update an existing release and overwrite assets"
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Resolve published source release
+        id: resolve
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${TAG:-}" ]]; then
+            url="https://api.github.com/repos/zs1621/PasteSpanRelay/releases/tags/$TAG"
+            status="$(curl -sSL -o release.json -w '%{http_code}' -H 'Accept: application/vnd.github+json' "$url")"
+            if [[ "$status" == "404" ]]; then
+              echo "Source release $TAG not found yet; skipping."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            [[ "$status" == "200" ]] || { echo "Source release API returned HTTP $status" >&2; exit 1; }
+          else
+            url="https://api.github.com/repos/zs1621/PasteSpanRelay/releases?per_page=30"
+            status="$(curl -sSL -o releases.json -w '%{http_code}' -H 'Accept: application/vnd.github+json' "$url")"
+            [[ "$status" == "200" ]] || { echo "Source releases API returned HTTP $status" >&2; exit 1; }
+          fi
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          tag = __import__('os').environ.get('TAG', '').strip()
+          if tag:
+              release = json.loads(pathlib.Path('release.json').read_text())
+          else:
+              releases = json.loads(pathlib.Path('releases.json').read_text())
+              release = next(
+                  (r for r in releases if not r.get('draft') and str(r.get('tag_name', '')).startswith('relay-v')),
+                  None,
+              )
+              if release is None:
+                  pathlib.Path('skip.txt').write_text('1')
+                  sys.exit(0)
+          if release.get('draft'):
+              raise SystemExit('source release is still a draft')
+          if not str(release.get('tag_name', '')).startswith('relay-v'):
+              raise SystemExit('source release tag must start with relay-v')
+          pathlib.Path('tag.txt').write_text(release['tag_name'])
+          pathlib.Path('title.txt').write_text(release.get('name') or release['tag_name'])
+          pathlib.Path('notes.md').write_text(release.get('body') or '')
+          assets = release.get('assets') or []
+          if not any(a.get('name') == 'SHA256SUMS.txt' for a in assets):
+              raise SystemExit('source release has no SHA256SUMS.txt asset')
+          with open('assets.tsv', 'w') as fh:
+              for asset in assets:
+                  fh.write(f"{asset['name']}\t{asset['browser_download_url']}\n")
+          print('source release:', release['tag_name'], 'assets:', len(assets))
+          PY
+          if [[ -f skip.txt ]]; then
+            echo "No published relay-v* release yet; skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and verify source assets
+        if: steps.resolve.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          while IFS=$'\t' read -r name url; do
+            [[ -n "$name" ]] || continue
+            case "$name" in
+              */*|*\\*|.*) echo "Unsafe asset name: $name" >&2; exit 1 ;;
+            esac
+            echo "Downloading $name"
+            curl -fsSL --retry 3 -H "Accept: application/octet-stream" -o "assets/$name" "$url"
+          done < assets.tsv
+          (cd assets && sha256sum -c SHA256SUMS.txt)
+
+      - name: Create or update release in PasteSpan
+        if: steps.resolve.outputs.skip != 'true'
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          tag="$(cat tag.txt)"
+          title="$(cat title.txt)"
+          if gh release view "$tag" -R zs1621/PasteSpan >/dev/null 2>&1; then
+            if [[ "${FORCE:-false}" != "true" ]]; then
+              echo "Release $tag already exists in zs1621/PasteSpan; nothing to do."
+              exit 0
+            fi
+            gh release edit "$tag" -R zs1621/PasteSpan --title "$title" --notes-file notes.md
+            gh release upload "$tag" assets/* -R zs1621/PasteSpan --clobber
+          else
+            gh release create "$tag" assets/* -R zs1621/PasteSpan \
+              --title "$title" --notes-file notes.md
+          fi
