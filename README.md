@@ -9,7 +9,7 @@ PasteSpan 是一款面向 Windows、macOS 和 Android 的剪贴板历史与端�
 - **macOS（Apple Silicon）**：菜单栏应用、历史搜索、焦点恢复回贴、Keychain 保存身份密钥、多设备配对与全局快捷键。
 - **Windows 10/11 x64**：便携版、系统托盘、剪贴板监听与历史、DPAPI 保存身份密钥，以及和 macOS 一致的全局快捷键。
 - **Android**：本机历史、分享目标、前台捕获、配对同步，以及可选实验性 ADB 后台监听（需电脑启动辅助进程，手机重启后需重新启动）。
-- **中继**：独立 MIT 开源项目 [PasteSpanRelay](https://github.com/zs1621/PasteSpanRelay)，支持自部署管理台、Docker Compose + Caddy 自动 HTTPS，以及 v1/v2 多设备配对。预构建 Docker 镜像与 Linux/macOS 二进制已发布：[PasteSpan Relay 0.1.0 自部署服务端](https://github.com/zs1621/PasteSpan/releases/tag/relay-v0.1.0)。
+- **中继**：独立 MIT 开源项目 [PasteSpanRelay](https://github.com/zs1621/PasteSpanRelay)，支持自部署管理台、Docker Compose + Caddy 自动 HTTPS，以及 v1/v2 多设备配对。预构建 Docker 镜像（GHCR 多架构与归档）、Linux/macOS 二进制以及 EC2 / 阿里云 ECS / Kubernetes Helm 一键部署模板已发布：[PasteSpan Relay 0.2.0 自部署服务端](https://github.com/zs1621/PasteSpan/releases/tag/relay-v0.2.0)。配对流程见[三步配对指南](https://github.com/zs1621/PasteSpanRelay/blob/main/docs/PAIRING.md)。
 
 客户端目前仍在内部测试和分发准备阶段，**尚无公开安装包**；中继服务端的预构建自部署制品已发布到 Releases。本仓库仅提供产品说明和问题反馈入口；客户端公开版本准备好后会在这里和 Releases 更新下载方式。
 
