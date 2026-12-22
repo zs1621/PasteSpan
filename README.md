@@ -6,12 +6,21 @@ PasteSpan 是一款面向 Windows、macOS 和 Android 的剪贴板历史与端�
 
 ## 当前进度
 
-- **macOS（Apple Silicon）**：菜单栏应用、历史搜索、焦点恢复回贴、Keychain 保存身份密钥、多设备配对与全局快捷键。
+- **macOS（Apple Silicon）**：0.1.0 Beta 1 预发布已发布（[v0.1.0-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/v0.1.0-beta.1)），提供菜单栏应用、纯文本历史搜索/过滤/置顶/删除、焦点恢复回贴、Keychain 保存身份密钥、多设备配对与全局快捷键。
 - **Windows 10/11 x64**：便携版、系统托盘、剪贴板监听与历史、DPAPI 保存身份密钥，以及和 macOS 一致的全局快捷键。
 - **Android**：本机历史、分享目标、前台捕获、配对同步，以及可选实验性 ADB 后台监听（需电脑启动辅助进程，手机重启后需重新启动）。
 - **中继**：独立 MIT 开源项目 [PasteSpanRelay](https://github.com/zs1621/PasteSpanRelay)，支持自部署管理台、Docker Compose + Caddy 自动 HTTPS，以及 v1/v2 多设备配对。预构建 Docker 镜像（GHCR 多架构与归档）、Linux/macOS 二进制以及 EC2 / 阿里云 ECS / Kubernetes Helm 一键部署模板已发布：[PasteSpan Relay 0.2.0 自部署服务端](https://github.com/zs1621/PasteSpan/releases/tag/relay-v0.2.0)。配对流程见[三步配对指南](https://github.com/zs1621/PasteSpanRelay/blob/main/docs/PAIRING.md)。
 
-客户端目前仍在内部测试和分发准备阶段，**尚无公开安装包**；中继服务端的预构建自部署制品已发布到 Releases。本仓库仅提供产品说明和问题反馈入口；客户端公开版本准备好后会在这里和 Releases 更新下载方式。
+客户端仍在测试阶段：macOS Apple Silicon 0.1.0 Beta 1 预发布已可从 [Releases](https://github.com/zs1621/PasteSpan/releases/tag/v0.1.0-beta.1) 下载；Windows、Android 和 Intel Mac 客户端尚未在公开仓库发布安装包。本仓库提供产品说明、macOS 下载与问题反馈入口。
+
+## 下载与安装（macOS 测试版）
+
+1. 从 [v0.1.0-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/v0.1.0-beta.1) 下载 `PasteSpan-0.1.0-beta.1-macos-arm64.zip` 和 `SHA256SUMS.txt`，放在同一目录运行 `shasum -a 256 -c SHA256SUMS.txt`，确认显示 `OK`。
+2. 解压后将 `PasteSpan.app` 拖入「应用程序」。
+3. 本测试版仅做本机 ad-hoc 签名，**未经 Apple 公证**，macOS Gatekeeper 可能阻止打开。请确认来源并校验后，在「系统设置 → 隐私与安全性」允许打开，或右键应用选择「打开」。请仅从本仓库 Releases 下载；参阅 [Apple 安全说明](https://support.apple.com/zh-cn/102445)。
+4. 首次使用按需授予辅助功能权限；未授权时选择历史记录后会留在剪贴板，请手动按 Command + V。
+
+当前仅提供 macOS arm64 测试版，仅同步纯文本；历史默认保留 10,000 条、最长 90 天（置顶条目不受清理影响），可在 `settings.json` 调整。
 
 ## 使用说明
 
@@ -23,13 +32,13 @@ PasteSpan 是一款面向 Windows、macOS 和 Android 的剪贴板历史与端�
 
 - 未配对时仅在本机记录，不联网也能使用历史搜索和粘贴。
 - 支持自部署中继和局域网直连；推荐使用自部署中继配合 HTTPS/WSS。
-- v2 配对支持 2–32 台设备。首次配对时，两台设备会显示相同的 16 位核对码；请通过可信渠道核对一致，再在两端分别确认。确认后会固定对端公钥，重连时自动校验；发现公钥变化会阻止该设备同步并提示 `KeyMismatch`。
+- v2 配对支持 2–32 台设备。首次配对时，两台设备会显示相同的 16 位核对码；请通过可信渠道核对一致，再在两端分别确认。确认后会固定对端公钥，重连时自动校验；发现公钥变化会阻止该设备同步并提示 `KeyMismatch`，可在历史窗口选择「解除旧公钥并重新配对」后重新核对。
 - 中继不提供离线消息存储：接收设备离线时消息不会排队。没有明文回退，配对文件、令牌和设备私钥不要分享给他人。
 - 处理密码、验证码等敏感内容前请暂停同步；系统敏感标记和来源过滤不能识别所有隐私内容。
 
 ## 数据与隐私
 
-- 本地历史以明文形式存储在各设备的数据目录中；桌面端需要保护本机账户和设备安全。
+- 本地历史以明文形式存储在各设备的数据目录中；默认保留最近 10,000 条、最长 90 天（置顶条目豁免清理），复制敏感内容前请暂停记录；桌面端需要保护本机账户和设备安全。
 - 本机设备私钥和对端公钥固定记录由系统密钥存储保护：macOS 使用 Keychain，Windows 使用 DPAPI，Android 使用 Android Keystore。
 - 中继只做二进制 WebSocket 透明转发，不记录剪贴板载荷或访问令牌；卡住的连接、超长帧和异常频率会被限流或关闭。
 - 当前仅同步纯文本（UTF-8），暂不支持图片、文件、富文本或截图。
