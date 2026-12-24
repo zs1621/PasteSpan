@@ -1,69 +1,71 @@
-# PasteSpan · 跨贴
+# PasteSpan
 
-在一台设备复制，在另一台设备粘贴。也可以只在本机搜索和管理以前复制的文字。
+**English** | [简体中文](README.zh-CN.md)
 
-PasteSpan 是一款面向 Windows、macOS 和 Android 的剪贴板历史与端到端加密文本同步工具，客户端闭源。剪贴板内容只在本机历史中明文保存；设备配对后通过 Noise XX 加密同步，中继只转发加密帧，不保存剪贴板内容。
+Copy on one device, paste on another. You can also search and manage previously copied text locally.
 
-## 当前进度
+PasteSpan is a clipboard history and end-to-end encrypted text sync tool for Windows, macOS, and Android. The clients are closed source. Clipboard content is stored in plaintext only in the local history on each device; paired devices sync through Noise XX encryption, and the relay only forwards encrypted frames without storing clipboard content.
 
-- **macOS（Apple Silicon）**：0.1.0 Beta 1 预发布已发布（[v0.1.0-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/v0.1.0-beta.1)），提供菜单栏应用、纯文本历史搜索/过滤/置顶/删除、焦点恢复回贴、Keychain 保存身份密钥、多设备配对与全局快捷键。
-- **Windows 10/11 x64**：0.1.0 Beta 1 预发布已发布（[windows-v0.1.0-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/windows-v0.1.0-beta.1)），提供解压即用的便携版（未做代码签名）、系统托盘、全局快捷键、剪贴板监听与历史搜索/过滤/置顶/删除、v2 多设备加密同步、KeyMismatch 自助恢复与 DPAPI 保存身份密钥。
-- **Android**：0.2.1 Beta 预发布已发布（[android-v0.2.1-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/android-v0.2.1-beta.1)），提供本机历史与搜索过滤、纯文本加密同步、配对链接/二维码导入、KeyMismatch 自助恢复，以及可选实验性 ADB 后台监听（需电脑启动辅助进程，手机重启后需重新启动）。
-- **中继**：独立 MIT 开源项目 [PasteSpanRelay](https://github.com/zs1621/PasteSpanRelay)，支持自部署管理台、Docker Compose + Caddy 自动 HTTPS，以及 v1/v2 多设备配对。预构建 Docker 镜像（GHCR 多架构与归档）、Linux/macOS 二进制以及 EC2 / 阿里云 ECS / Kubernetes Helm 一键部署模板已发布：[PasteSpan Relay 0.2.0 自部署服务端](https://github.com/zs1621/PasteSpan/releases/tag/relay-v0.2.0)。配对流程见[三步配对指南](https://github.com/zs1621/PasteSpanRelay/blob/main/docs/PAIRING.md)。
+## Current status
 
-客户端仍在测试阶段：macOS Apple Silicon 0.1.0 Beta 1、Windows 10/11 x64 0.1.0 Beta 1 与 Android 0.2.1 Beta 预发布已可从 [Releases](https://github.com/zs1621/PasteSpan/releases) 下载；Intel Mac 与 iOS 客户端尚未在公开仓库发布安装包。本仓库提供产品说明、macOS/Windows/Android 下载及问题反馈入口。
+- **macOS (Apple Silicon)**: 0.1.0 Beta 1 prerelease is available ([v0.1.0-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/v0.1.0-beta.1)). It provides a menu bar app, plain-text history search/filter/pin/delete, focus restoration to paste back, Keychain storage for identity keys, multi-device pairing, and global shortcuts.
+- **Windows 10/11 x64**: 0.1.0 Beta 1 prerelease is available ([windows-v0.1.0-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/windows-v0.1.0-beta.1)). It provides an extract-and-run portable build (not code-signed), a system tray, a global shortcut, clipboard monitoring and history search/filter/pin/delete, v2 multi-device encrypted sync, KeyMismatch self-service recovery, and DPAPI storage for identity keys.
+- **Android**: 0.2.1 Beta prerelease is available ([android-v0.2.1-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/android-v0.2.1-beta.1)). It provides local history and search/filter, plain-text encrypted sync, pairing link/QR code import, KeyMismatch self-service recovery, and an optional experimental ADB background listener (requires a helper process started on a computer; it must be restarted after the phone reboots).
+- **Relay**: standalone MIT-licensed open-source project [PasteSpanRelay](https://github.com/zs1621/PasteSpanRelay), supporting a self-hosted admin console, Docker Compose + Caddy automatic HTTPS, and v1/v2 multi-device pairing. Prebuilt Docker images (multi-arch GHCR and archives), Linux/macOS binaries, and one-click EC2 / Aliyun ECS / Kubernetes Helm deployment templates have been released: [PasteSpan Relay 0.2.0 self-hosted server](https://github.com/zs1621/PasteSpan/releases/tag/relay-v0.2.0). For the pairing flow, see the [three-step pairing guide](https://github.com/zs1621/PasteSpanRelay/blob/main/docs/PAIRING.md) (currently in Chinese).
 
-## 下载与安装（macOS 测试版）
+Clients are still in testing: macOS Apple Silicon 0.1.0 Beta 1, Windows 10/11 x64 0.1.0 Beta 1, and Android 0.2.1 Beta prereleases are available from [Releases](https://github.com/zs1621/PasteSpan/releases); Intel Mac and iOS clients do not yet have installers published in this public repository. This repository provides the product overview, macOS/Windows/Android downloads, and an issue tracker.
 
-1. 从 [v0.1.0-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/v0.1.0-beta.1) 下载 `PasteSpan-0.1.0-beta.1-macos-arm64.zip` 和 `SHA256SUMS.txt`，放在同一目录运行 `shasum -a 256 -c SHA256SUMS.txt`，确认显示 `OK`。
-2. 解压后将 `PasteSpan.app` 拖入「应用程序」。
-3. 本测试版仅做本机 ad-hoc 签名，**未经 Apple 公证**，macOS Gatekeeper 可能阻止打开。请确认来源并校验后，在「系统设置 → 隐私与安全性」允许打开，或右键应用选择「打开」。请仅从本仓库 Releases 下载；参阅 [Apple 安全说明](https://support.apple.com/zh-cn/102445)。
-4. 首次使用按需授予辅助功能权限；未授权时选择历史记录后会留在剪贴板，请手动按 Command + V。
+## Download and install (macOS beta)
 
-当前公开测试版提供 macOS Apple Silicon（arm64）、Windows 10/11 x64 与 Android 版本，均仅同步 UTF-8 纯文本；历史默认保留 10,000 条、最长 90 天（置顶条目不受清理影响），macOS 与 Windows 可在 `settings.json` 调整。
+1. Download `PasteSpan-0.1.0-beta.1-macos-arm64.zip` and `SHA256SUMS.txt` from [v0.1.0-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/v0.1.0-beta.1). Place them in the same directory and run `shasum -a 256 -c SHA256SUMS.txt`; confirm it reports `OK`.
+2. Unzip the archive and drag `PasteSpan.app` into Applications.
+3. This beta is only ad-hoc signed locally and is **not notarized by Apple**, so macOS Gatekeeper may block it from opening. After confirming the source and verifying the checksum, allow it to open in "System Settings → Privacy & Security", or right-click the app and choose "Open". Download only from this repository's Releases; see [Apple's security documentation](https://support.apple.com/zh-cn/102445).
+4. On first use, grant Accessibility permission as needed; without it, selecting a history entry leaves it on the clipboard—press Command + V manually.
 
-## 下载与安装（Windows 测试版）
+The current public beta provides macOS Apple Silicon (arm64), Windows 10/11 x64, and Android versions, all syncing UTF-8 plain text only. History retains 10,000 entries for up to 90 days by default (pinned entries are exempt from cleanup); on macOS and Windows these limits can be adjusted in `settings.json`.
 
-1. 从 [windows-v0.1.0-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/windows-v0.1.0-beta.1) 下载 `PasteSpan-windows-0.1.0-beta.1-x64-portable.zip` 和 `SHA256SUMS.txt`，放在同一目录运行 `shasum -a 256 -c SHA256SUMS.txt`（Linux/WSL 可用 `sha256sum -c`，PowerShell 可用 `Get-FileHash`），确认显示 `OK`。
-2. 解压到任意可写目录（如 `D:\Tools\PasteSpan\`），得到顶层 `PasteSpan` 文件夹，直接运行其中的 `pastespan.exe`。要求 Windows 10/11 x64，便携版无需安装、服务或注册表项；包内另含 `使用说明.txt`、`VERSION.txt`、`README.md`、`LICENSE.txt` 与 `examples/` 局域网直连配置模板（仅占位值，使用前替换）。
-3. 本测试版 exe **未做 Authenticode 代码签名**，且未内嵌 Windows 文件版本资源（版本见 `VERSION.txt`、Release 标题与标签）；首次运行可能被 Microsoft Defender SmartScreen 拦截，确认来源并校验 SHA-256 后点击「更多信息 → 仍要运行」。请仅从本仓库 Releases 下载并核验校验和。
-4. 启动后默认驻留系统托盘，按 **Ctrl+`（反引号）** 或点击托盘菜单打开历史；托盘菜单可暂停/继续同步或退出。应用为单实例，重复启动会直接退出。
-5. 数据目录优先为 exe 旁的 `PasteSpanData`（可用 `PASTESPAN_DATA_DIR` 覆盖），不可写时自动回退到 `%LOCALAPPDATA%\PasteSpan`，窗口底部显示实际数据目录。将 `pairing.toml` 放入 `PasteSpanData\pairing.toml` 或用 `--config` 指定；本发布包不内嵌任何配对文件、设备令牌或私钥。
-6. exe 尚未在真实 Windows 机器上完成 GUI/剪贴板/热键/托盘/DPAPI/回贴的人工验收；本版经 CI 构建与 headless 测试，详见 [Release 说明](https://github.com/zs1621/PasteSpan/releases/tag/windows-v0.1.0-beta.1)。
+## Download and install (Windows beta)
 
-## 下载与安装（Android 测试版）
+1. Download `PasteSpan-windows-0.1.0-beta.1-x64-portable.zip` and `SHA256SUMS.txt` from [windows-v0.1.0-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/windows-v0.1.0-beta.1). Place them in the same directory and run `shasum -a 256 -c SHA256SUMS.txt` (on Linux/WSL use `sha256sum -c`; in PowerShell use `Get-FileHash`); confirm it reports `OK`.
+2. Extract to any writable directory (for example `D:\Tools\PasteSpan\`); you will get a top-level `PasteSpan` folder. Run `pastespan.exe` from it. Requires Windows 10/11 x64. The portable build needs no installation, service, or registry entries. The package also includes `使用说明.txt` (usage notes), `VERSION.txt`, `README.md`, `LICENSE.txt`, and the `examples/` LAN direct-connect configuration templates (placeholder values only; replace before use).
+3. This beta exe is **not Authenticode code-signed** and does not embed Windows file version resources (see `VERSION.txt`, the Release title, and the tag for the version). On first run, Microsoft Defender SmartScreen may block it; after confirming the source and verifying the SHA-256 checksum, click "More info → Run anyway". Download only from this repository's Releases and verify the checksum.
+4. After launch, the app stays in the system tray by default. Press **Ctrl+` (backtick)** or click the tray menu to open history; the tray menu can pause/resume sync or quit. The app is single-instance; launching it again exits immediately.
+5. The data directory prefers `PasteSpanData` next to the exe (override with `PASTESPAN_DATA_DIR`), and falls back to `%LOCALAPPDATA%\PasteSpan` if that is not writable; the bottom of the window shows the actual data directory. Put `pairing.toml` in `PasteSpanData\pairing.toml` or specify it with `--config`; this release package does not embed any pairing file, device token, or private key.
+6. The exe has not yet completed manual acceptance testing of GUI/clipboard/hotkey/tray/DPAPI/paste-back on a real Windows machine; this build was built and headless-tested in CI. See the [Release notes](https://github.com/zs1621/PasteSpan/releases/tag/windows-v0.1.0-beta.1) for details.
 
-1. 从 [android-v0.2.1-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/android-v0.2.1-beta.1) 下载 `PasteSpan-android-0.2.1-beta.1.apk` 和 `SHA256SUMS.txt`，放在同一目录运行 `shasum -a 256 -c SHA256SUMS.txt`，确认显示 `OK`。
-2. 将 APK 复制到 Android 设备，在文件管理器中按提示允许「安装未知应用」后安装。要求 Android 8.0（API 26）及以上；当前未上架 Google Play 等应用商店，请仅从本仓库 Releases 下载。包名 `io.github.zs1621.pastespan`，版本 0.2.1（versionCode 3）。
-3. 本发布包**不内嵌任何配对文件或令牌**，首次使用需自行配对：先在自部署的 [PasteSpan Relay 0.2.0](https://github.com/zs1621/PasteSpan/releases/tag/relay-v0.2.0) 管理台创建房间，取得本机设备的 `pairing.toml` 或 `pastespan://pair?...` 配对链接/二维码，再在应用内点击 **导入配对** 粘贴，或直接打开配对链接。配对文件含房间与设备令牌，请勿分享。
-4. 发布 APK 由 CI 构建并使用固定 release 证书签名（证书 SHA-256：`0e88d3fb8c05dd12d833de7bbf6a67b5dbf1febf6cf10bd5e910ae5f80ad70cf`）；发布包尚未在真机/模拟器上完成安装与交互验收，详见 [Release 说明](https://github.com/zs1621/PasteSpan/releases/tag/android-v0.2.1-beta.1)。
+## Download and install (Android beta)
 
-## 使用说明
+1. Download `PasteSpan-android-0.2.1-beta.1.apk` and `SHA256SUMS.txt` from [android-v0.2.1-beta.1](https://github.com/zs1621/PasteSpan/releases/tag/android-v0.2.1-beta.1). Place them in the same directory and run `shasum -a 256 -c SHA256SUMS.txt`; confirm it reports `OK`.
+2. Copy the APK to your Android device, allow "Install unknown apps" in the file manager when prompted, and install it. Requires Android 8.0 (API 26) or later; it is not currently listed on Google Play or other app stores, so download only from this repository's Releases. Package name `io.github.zs1621.pastespan`, version 0.2.1 (versionCode 3).
+3. This release package **does not embed any pairing file or token**; you need to pair it yourself on first use: first create a room in the admin console of your self-hosted [PasteSpan Relay 0.2.0](https://github.com/zs1621/PasteSpan/releases/tag/relay-v0.2.0), obtain this device's `pairing.toml` or `pastespan://pair?...` pairing link/QR code, then tap **导入配对** (Import pairing) in the app and paste it, or open the pairing link directly. Pairing files contain room and device tokens; do not share them.
+4. Release APKs are built by CI and signed with a fixed release certificate (certificate SHA-256: `0e88d3fb8c05dd12d833de7bbf6a67b5dbf1febf6cf10bd5e910ae5f80ad70cf`); the release package has not yet completed installation and interaction acceptance testing on physical devices/emulators. See the [Release notes](https://github.com/zs1621/PasteSpan/releases/tag/android-v0.2.1-beta.1) for details.
 
-- 桌面端按 **Control + 反引号（`）** 打开或隐藏剪贴板历史。用方向键选择记录，按 Enter 回贴，按 Esc 收起；`Ctrl+P`（macOS 为 `Cmd+P`）置顶/取消置顶，`Delete` 删除选中项，`Ctrl/Cmd+1…9` 快速粘贴对应可见行。历史列表在独立滚动区域内滚动，不遮挡底部状态行。
-- macOS 自动回贴需要在「系统设置 → 隐私与安全性 → 辅助功能」允许 PasteSpan；Windows 回贴会先校验原窗口焦点与模拟按键注入，原窗口已关闭、焦点未恢复、目标窗口权限更高或系统阻止输入时，会将文本留在剪贴板并提示手动按 `Ctrl+V` 粘贴。
-- 搜索支持 Unicode，并可按来源应用、设备、置顶状态过滤。历史可置顶、删除或清空。Windows 托盘菜单可暂停/继续同步或退出。
-- Android 版在搜索框输入关键词或 `type:text`、`app:<子串>`、`device:<子串>`、`is:pinned` 过滤历史；点击记录复制，长按可置顶/取消置顶，顶部操作条提供 **发送剪贴板**、清空历史与暂停/继续同步。受 Android 10+ 系统限制，应用在后台无法主动读取剪贴板，仅在 PasteSpan 位于前台或恢复前台时自动采集，也可通过其他应用的系统「分享」或 **发送剪贴板** 手动发送；远端收到的文本仍会在后台写入剪贴板与历史。
+## Usage
 
-## 配对与同步
+- On desktop, press **Control + backtick (`)** to open or hide clipboard history. Use the arrow keys to select an entry, press Enter to paste it back, and press Esc to collapse. `Ctrl+P` (`Cmd+P` on macOS) pins/unpins, `Delete` deletes the selected item, and `Ctrl/Cmd+1…9` quickly pastes the corresponding visible row. The history list scrolls in its own scrollable area and does not cover the bottom status line.
+- Automatic paste-back on macOS requires allowing PasteSpan in System Settings → Privacy & Security → Accessibility. On Windows, paste-back first verifies the original window's focus and simulated key injection; if the original window has closed, focus has not been restored, the target window has higher privileges, or the system blocks input, the text is left on the clipboard and the app prompts you to press `Ctrl+V` manually.
+- Search supports Unicode and can filter by source app, device, and pinned status. History entries can be pinned, deleted, or cleared. The Windows tray menu can pause/resume sync or quit.
+- On Android, enter keywords or `type:text`, `app:<substring>`, `device:<substring>`, `is:pinned` in the search box to filter history; tap an entry to copy it, and long-press to pin/unpin it. The top action bar provides **发送剪贴板** (Send clipboard), clear history, and pause/resume sync. Due to Android 10+ system restrictions, the app cannot actively read the clipboard in the background; it only collects automatically when PasteSpan is in the foreground or returns to the foreground, and you can also send manually via other apps' system Share or **发送剪贴板**. Text received from peers is still written to the clipboard and history in the background.
 
-- 未配对时仅在本机记录，不联网也能使用历史搜索和粘贴。
-- 支持自部署中继和局域网直连；推荐使用自部署中继配合 HTTPS/WSS。
-- Windows 便携版与 macOS 版不内嵌配对配置：先将中继管理台生成的本机设备 `pairing.toml` 放到数据目录（Windows 为 `PasteSpanData\pairing.toml` 或 `--config` 指定，macOS 为 `~/Library/Application Support/PasteSpan/pairing.toml`）后重启。Windows 与 macOS 均显示各对端状态（已确认、待确认、握手中、离线、公钥不匹配），v2 模式即使暂无在线对端也会显示「relay 已连接」。
-- Android 版不内嵌配对配置，必须在应用内自行导入配对 TOML 或 `pastespan://pair?...` 配对链接/二维码。
-- v2 配对支持 2–32 台设备。首次配对时，两台设备会显示相同的 16 位核对码；请通过可信渠道核对一致，再在两端分别确认。确认后会固定对端公钥，重连时自动校验；发现公钥变化会阻止该设备同步并提示 `KeyMismatch`，可在历史窗口或 Android 端对应操作中选择「解除旧公钥并重新配对」后重新核对。同一房间重新导入配对（含令牌轮换）会保留仍在对端名单中的公钥，切换房间才清除旧公钥。
-- 中继不提供离线消息存储：接收设备离线时消息不会排队。没有明文回退，配对文件、令牌和设备私钥不要分享给他人。
-- 处理密码、验证码等敏感内容前请暂停同步；系统敏感标记和来源过滤不能识别所有隐私内容。
+## Pairing and sync
 
-## 数据与隐私
+- When unpaired, everything is recorded locally only; history search and paste work without a network connection.
+- Supports a self-hosted relay and LAN direct connections; a self-hosted relay with HTTPS/WSS is recommended.
+- The Windows portable build and macOS build do not embed pairing configuration: first place this device's `pairing.toml` generated by the relay admin console into the data directory (Windows: `PasteSpanData\pairing.toml` or the path specified with `--config`; macOS: `~/Library/Application Support/PasteSpan/pairing.toml`), then restart. Both Windows and macOS show each peer's status (confirmed, pending confirmation, handshaking, offline, public key mismatch); in v2 mode, "relay connected" is shown even when no peer is online.
+- The Android build does not embed pairing configuration; you must import the pairing TOML or the `pastespan://pair?...` pairing link/QR code yourself in the app.
+- v2 pairing supports 2–32 devices. On first pairing, the two devices display the same 16-digit verification code; compare it over a trusted channel, then confirm on each device separately. After confirmation, the peer's public key is pinned and verified automatically on reconnect. If the public key changes, sync with that device is blocked and `KeyMismatch` is shown; you can choose "remove old public key and re-pair" in the history window or the corresponding Android action, then verify again. Re-importing pairing for the same room (including token rotation) keeps the public keys of peers still in the peer list; only switching rooms clears old public keys.
+- The relay does not provide offline message storage: messages are not queued when the receiving device is offline. There is no plaintext fallback; do not share pairing files, tokens, or device private keys.
+- Pause sync before handling sensitive content such as passwords or verification codes; system sensitivity flags and source filtering cannot identify all private content.
 
-- 本地历史以明文形式存储在各设备的数据目录中；默认保留最近 10,000 条、最长 90 天（置顶条目豁免清理），复制敏感内容前请暂停记录；桌面端需要保护本机账户和设备安全。
-- 本机设备私钥和对端公钥固定记录由系统密钥存储保护：macOS 使用 Keychain，Windows 使用 DPAPI（绑定当前 Windows 用户，换用户或换机器后无法直接沿用），Android 使用 Android Keystore（AES-256-GCM）。Windows 的 `history.sqlite3`、`settings.json` 与 `pairing.toml`（含本机访问令牌）位于 `PasteSpanData` 或回退目录 `%LOCALAPPDATA%\PasteSpan`，为本地明文；Android 的 SQLite 历史与配对文件位于应用私有目录，明文保存。
-- 中继只做二进制 WebSocket 透明转发，不记录剪贴板载荷或访问令牌；卡住的连接、超长帧和异常频率会被限流或关闭。
-- 当前仅同步纯文本（UTF-8），暂不支持图片、文件、富文本或截图。
+## Data and privacy
 
-## 反馈
+- Local history is stored in plaintext in each device's data directory; by default it keeps the latest 10,000 entries for up to 90 days (pinned entries are exempt from cleanup). Pause recording before copying sensitive content; desktop users need to protect their local account and device.
+- The local device private key and pinned peer public keys are protected by the system keystore: macOS uses Keychain, Windows uses DPAPI (bound to the current Windows user; it cannot be reused directly after switching users or machines), and Android uses Android Keystore (AES-256-GCM). On Windows, `history.sqlite3`, `settings.json`, and `pairing.toml` (including local access tokens) are in `PasteSpanData` or the fallback `%LOCALAPPDATA%\PasteSpan` and are stored in plaintext locally; on Android, the SQLite history and pairing file are in the app's private directory and stored in plaintext.
+- The relay only transparently forwards binary WebSocket frames and does not record clipboard payloads or access tokens; stuck connections, oversized frames, and abnormal rates are rate-limited or closed.
+- Currently only plain text (UTF-8) is synced; images, files, rich text, and screenshots are not yet supported.
 
-请在 [Issues](https://github.com/zs1621/PasteSpan/issues) 提供操作系统版本、设备型号、应用版本和复现步骤；Android 反馈请注明设备型号、Android 版本与版本号 0.2.1，Windows 反馈请注明 Windows 版本与版本号 0.1.0 Beta 1。
+## Feedback
 
-请勿上传剪贴板原文、配对文件、访问令牌、本地历史数据库或设备密钥文件（Windows 包括 `identity.dpapi`、`peer_pin.dpapi` 与 `history.sqlite3`）。如涉及同步连接问题，提供错误提示和大致发生时间即可。
+Please provide your OS version, device model, app version, and reproduction steps in [Issues](https://github.com/zs1621/PasteSpan/issues). For Android feedback, include the device model, Android version, and version number 0.2.1; for Windows feedback, include the Windows version and version number 0.1.0 Beta 1.
+
+Please do not upload raw clipboard contents, pairing files, access tokens, local history databases, or device key files (on Windows: `identity.dpapi`, `peer_pin.dpapi`, and `history.sqlite3`). For sync connection issues, the error message and approximate time of occurrence are enough.
